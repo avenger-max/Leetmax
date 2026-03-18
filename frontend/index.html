@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeetMax — Modern Coding Challenge Platform</title>
+  <meta name="description" content="LeetMax: Practice coding, solve puzzles, compete with others, and level up your programming skills in a fun, gamified environment.">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81' },
+            accent: { 400:'#f472b6',500:'#ec4899',600:'#db2777' },
+            neon: { green:'#39ff14',blue:'#00f0ff',pink:'#ff00ff',purple:'#bf00ff' },
+            surface: { 50:'#1e1e2e',100:'#181825',200:'#11111b',300:'#0a0a14' }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Monaco Editor -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/editor/editor.main.css">
+  
+  <!-- Markdown renderer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark bg-surface-300 text-gray-100 font-['Inter'] min-h-screen">
+  
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="fixed inset-0 z-[9999] bg-surface-300 flex items-center justify-center">
+    <div class="text-center">
+      <div class="relative mb-6">
+        <div class="w-20 h-20 border-4 border-primary-500/30 rounded-full animate-spin border-t-primary-500 mx-auto"></div>
+        <span class="absolute inset-0 flex items-center justify-center text-3xl">⚡</span>
+      </div>
+      <h1 class="text-3xl font-bold bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent">LeetMax</h1>
+      <p class="text-gray-500 mt-2 text-sm">Loading your coding arena...</p>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-white/5 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#/" class="flex items-center gap-2 group">
+          <span class="text-2xl">⚡</span>
+          <span class="text-xl font-bold bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent group-hover:from-primary-300 group-hover:to-accent-400 transition-all">LeetMax</span>
+        </a>
+        
+        <!-- Nav Links -->
+        <div class="hidden md:flex items-center gap-1">
+          <a href="#/" class="nav-link" data-page="dashboard">
+            <span class="text-lg">📊</span> Dashboard
+          </a>
+          <a href="#/problems" class="nav-link" data-page="problems">
+            <span class="text-lg">📝</span> Problems
+          </a>
+          <a href="#/playground" class="nav-link" data-page="playground">
+            <span class="text-lg">🎮</span> Playground
+          </a>
+          <a href="#/arena" class="nav-link" data-page="arena">
+            <span class="text-lg">⚔️</span> Arena
+          </a>
+          <a href="#/leaderboard" class="nav-link" data-page="leaderboard">
+            <span class="text-lg">🏆</span> Leaderboard
+          </a>
+          <div class="relative group">
+            <button class="nav-link">
+              <span class="text-lg">🎯</span> Modes <span class="text-xs opacity-60">▼</span>
+            </button>
+            <div class="absolute top-full left-0 mt-1 w-48 bg-surface-50 rounded-xl border border-white/10 shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 py-2">
+              <a href="#/time-attack" class="block px-4 py-2 hover:bg-white/5 text-sm text-gray-300 hover:text-white transition-colors">⏱️ Time Attack</a>
+              <a href="#/debug" class="block px-4 py-2 hover:bg-white/5 text-sm text-gray-300 hover:text-white transition-colors">🐛 Debug Mode</a>
+              <a href="#/story" class="block px-4 py-2 hover:bg-white/5 text-sm text-gray-300 hover:text-white transition-colors">📖 Story Mode</a>
+              <a href="#/skill-map" class="block px-4 py-2 hover:bg-white/5 text-sm text-gray-300 hover:text-white transition-colors">🗺️ Skill Map</a>
+              <a href="#/visualization" class="block px-4 py-2 hover:bg-white/5 text-sm text-gray-300 hover:text-white transition-colors">📊 Visualizer</a>
+              <div class="border-t border-white/10 my-1"></div>
+              <a href="#/admin" class="block px-4 py-2 hover:bg-white/5 text-sm text-gray-300 hover:text-white transition-colors">🛡️ Admin Panel</a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- User Area -->
+        <div class="flex items-center gap-3">
+          <div id="user-stats-bar" class="hidden md:flex items-center gap-3 text-sm">
+            <span class="flex items-center gap-1 text-yellow-400" title="XP"><span class="text-base">⭐</span> <span id="nav-xp">0</span></span>
+            <span class="flex items-center gap-1 text-primary-400" title="Level"><span class="text-base">🎖️</span> Lv.<span id="nav-level">1</span></span>
+            <span class="flex items-center gap-1 text-orange-400" title="Streak"><span class="text-base">🔥</span> <span id="nav-streak">0</span></span>
+          </div>
+          <!-- Dark/Light Toggle -->
+          <button id="dark-light-toggle" onclick="themes.toggleDarkLight()" class="theme-toggle-switch" title="Toggle dark/light mode">
+            <span class="theme-toggle-track">
+              <span class="theme-toggle-icon sun">☀️</span>
+              <span class="theme-toggle-icon moon">🌙</span>
+              <span class="theme-toggle-thumb"></span>
+            </span>
+          </button>
+          <button id="theme-toggle-btn" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-sm opacity-60 hover:opacity-100" title="All themes">
+            🎨
+          </button>
+          <div id="nav-user-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile nav -->
+    <div class="md:hidden border-t border-white/5 px-2 py-2 flex gap-1 overflow-x-auto">
+      <a href="#/" class="nav-link-mobile" data-page="dashboard">📊</a>
+      <a href="#/problems" class="nav-link-mobile" data-page="problems">📝</a>
+      <a href="#/playground" class="nav-link-mobile" data-page="playground">🎮</a>
+      <a href="#/arena" class="nav-link-mobile" data-page="arena">⚔️</a>
+      <a href="#/leaderboard" class="nav-link-mobile" data-page="leaderboard">🏆</a>
+      <a href="#/time-attack" class="nav-link-mobile" data-page="time-attack">⏱️</a>
+      <a href="#/debug" class="nav-link-mobile" data-page="debug">🐛</a>
+      <a href="#/story" class="nav-link-mobile" data-page="story">📖</a>
+    </div>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="auth-overlay"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="bg-surface-50 rounded-2xl border border-white/10 shadow-2xl w-full max-w-md animate-modal-in overflow-hidden">
+        <div class="p-8">
+          <div class="text-center mb-8">
+            <span class="text-4xl mb-2 block">⚡</span>
+            <h2 class="text-2xl font-bold bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent" id="auth-title">Welcome to LeetMax</h2>
+            <p class="text-gray-400 text-sm mt-1" id="auth-subtitle">Sign in to track your progress</p>
+          </div>
+          
+          <form id="auth-form" class="space-y-4">
+            <div id="register-fields" class="hidden">
+              <label class="block text-sm text-gray-400 mb-1">Username</label>
+              <input type="text" id="auth-username" class="form-input" placeholder="codingmaster">
+            </div>
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Email</label>
+              <input type="email" id="auth-email" class="form-input" placeholder="you@example.com" required>
+            </div>
+            <div>
+              <label class="block text-sm text-gray-400 mb-1">Password</label>
+              <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required>
+            </div>
+            <div id="auth-error" class="text-red-400 text-sm hidden"></div>
+            <button type="submit" id="auth-submit-btn" class="btn-primary w-full">
+              Sign In
+            </button>
+          </form>
+          
+          <div class="mt-6 text-center text-sm text-gray-400">
+            <span id="auth-toggle-text">Don't have an account?</span>
+            <button id="auth-toggle-btn" class="text-primary-400 hover:text-primary-300 ml-1 font-medium">Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Selector Modal -->
+  <div id="theme-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="document.getElementById('theme-modal').classList.add('hidden')"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="bg-surface-50 rounded-2xl border border-white/10 shadow-2xl w-full max-w-md animate-modal-in p-6">
+        <h3 class="text-xl font-bold mb-4">🎨 Choose Theme</h3>
+        <div class="grid grid-cols-2 gap-3" id="theme-options"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievement Toast -->
+  <div id="achievement-toast" class="fixed bottom-6 right-6 z-[200] hidden">
+    <div class="bg-gradient-to-r from-yellow-600/90 to-amber-600/90 backdrop-blur-lg rounded-2xl p-4 border border-yellow-400/30 shadow-2xl animate-bounce-in max-w-sm">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl" id="achievement-icon">🏆</span>
+        <div>
+          <p class="text-xs text-yellow-200 uppercase tracking-wider font-semibold">Achievement Unlocked!</p>
+          <p class="font-bold text-white" id="achievement-name"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Up Toast -->
+  <div id="levelup-toast" class="fixed inset-0 z-[200] hidden pointer-events-none">
+    <div class="absolute inset-0 flex items-center justify-center">
+      <div class="text-center animate-level-up">
+        <div class="text-6xl mb-4">🎖️</div>
+        <div class="text-4xl font-black bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent">LEVEL UP!</div>
+        <div class="text-xl text-gray-300 mt-2">Level <span id="levelup-level"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="app" class="pt-16 min-h-screen"></main>
+
+  <!-- Monaco Editor Loader -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+  <script>
+    require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' } });
+  </script>
+
+  <!-- App Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/problems.js"></script>
+  <script src="js/solve.js"></script>
+  <script src="js/playground.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/timeAttack.js"></script>
+  <script src="js/debugMode.js"></script>
+  <script src="js/visualization.js"></script>
+  <script src="js/skillMap.js"></script>
+  <script src="js/storyMode.js"></script>
+  <script src="js/portfolio.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
